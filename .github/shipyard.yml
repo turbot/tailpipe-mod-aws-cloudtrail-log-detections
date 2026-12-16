@@ -1,0 +1,5 @@
+# tailpipe-mod-aws-cloudtrail-log-detections: .github/shipyard.yml on develop (the default branch), a Tailpipe mod (mod.pp), listed on hub.powerpipe.io.
+# A hub mod holds no key and no `release` or `slack` environment. Its cut and its record run in the repo; the release gate, the tag,
+# the GitHub Release and the merge-back run centrally from Shipyard, as the hub's release App. `hub` says which hub lists it.
+kind: mod
+hub: powerpipe
