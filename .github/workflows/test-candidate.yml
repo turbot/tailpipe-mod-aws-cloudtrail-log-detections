@@ -1,0 +1,33 @@
+# tailpipe-mod-aws-cloudtrail-log-detections: .github/workflows/test-candidate.yml on develop, Shipyard's candidate test of a release branch.
+# The router starts it on the default branch's copy with exactly these three inputs, and the release PR waits for its result.
+# It installs the released powerpipe and loads the mod with it, and publishes nothing: no secret, no environment. `hub` is the
+# `hub` of .github/shipyard.yml.
+name: Test candidate
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: The release branch (release/X.Y.Z)
+        required: true
+      commit:
+        description: The full commit id to test, the release branch's head
+        required: true
+      version:
+        description: The version being released (X.Y.Z)
+        required: true
+
+permissions:
+  contents: read
+
+# This run uses no Actions cache.
+cache-mode: none
+
+jobs:
+  test:
+    permissions:
+      contents: read
+    uses: turbot/shipyard-workflows/.github/workflows/mod-candidate.yml@v0
+    with:
+      ref: ${{ inputs.commit }}
+      hub: powerpipe

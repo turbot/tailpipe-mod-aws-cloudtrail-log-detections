@@ -1,0 +1,37 @@
+# tailpipe-mod-aws-cloudtrail-log-detections: .github/workflows/test-pr.yml on develop, the check `test-pr` that the `develop` rule of the pipelings-hub area requires on every PR.
+# It runs the mod candidate test on the PR's head, so a PR into develop (a fork's too) is tested as a release candidate is, and it also
+# takes workflow_dispatch, so the release PR's record can run it on the release branch. It installs the released powerpipe and loads
+# the mod with it, and publishes nothing: no secret, no environment, no id-token, a read-only token. `hub` is the `hub` of
+# .github/shipyard.yml. `test-pr` is a plain job that always runs (README, "test-pr: a plain job that always runs").
+name: Test PR
+
+on:
+  pull_request:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# This run uses no Actions cache.
+cache-mode: none
+
+jobs:
+  candidate:
+    permissions:
+      contents: read
+    uses: turbot/shipyard-workflows/.github/workflows/mod-candidate.yml@v0
+    with:
+      ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      hub: powerpipe
+
+  test-pr:
+    name: test-pr
+    if: always()
+    needs: [candidate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - run: |
+          [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" = false ] || exit 1
