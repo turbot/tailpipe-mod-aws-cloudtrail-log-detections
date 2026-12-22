@@ -1,0 +1,41 @@
+# A Tailpipe mod: Powerpipe HCL (*.pp) and its docs. Nothing builds, and the mod has no tests yet.
+# The one check loads the mod as the PR test does: the newest Powerpipe release, checked against
+# its checksums.txt (.claude/fleet/load-mod.sh says why it never uses the machine's own `powerpipe`).
+
+never_run:
+  # Releases: a pushed v* tag is the mod's release, and the Powerpipe hub lists it
+  - gh workflow run
+  - gh release
+  - git tag
+  - git push --tags
+  - git push origin --tags
+  - git push --follow-tags
+  - git push origin --follow-tags
+
+checks:
+  load:
+    run: sh .claude/fleet/load-mod.sh
+    cost: 1
+
+kinds:
+  mod:
+    # Every file Powerpipe reads: the HCL, and the docs that the mod's blocks read with file()
+    paths: ["**/*.pp", "**/docs/**"]
+    checks: [load]
+    show: [output]
+    failfirst: none
+  prose:
+    paths: ["README.md", "CHANGELOG.md", "LICENSE"]
+    show: [none]
+    failfirst: none
+  config:
+    # The fleet's files (this one and the load check among them), workflows and repo files
+    paths: [".claude/**", ".github/**", ".gitignore", ".gitattributes"]
+    checks: [load]
+    show: [none]
+    failfirst: none
+  other:
+    # Any new top-level file: the mod must still load
+    checks: [load]
+    show: [none]
+    failfirst: none
